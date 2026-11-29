@@ -1,348 +1,553 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>PROJECT CÁRTER — Hospital</title>
+<title>PROJECT CÁRTER</title>
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
+<script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;color:#fff;font-family:Arial,sans-serif;touch-action:none}
-#game{width:100%;height:100%;display:block}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101519;color:white;font-family:Arial;touch-action:none}
+#game{width:100%;height:100%;display:block;touch-action:none}
 #hud{position:fixed;inset:0;pointer-events:none}
-.top{position:absolute;top:14px;left:14px;background:#101820bb;border:1px solid #ffffff35;border-radius:10px;padding:9px 12px;font-size:12px;letter-spacing:1px}
-.ammo{position:absolute;right:16px;bottom:130px;text-align:right;text-shadow:0 2px 5px #000;font-weight:bold}
-.ammo strong{font-size:27px}
-.cross{position:absolute;left:50%;top:50%;width:12px;height:12px;transform:translate(-50%,-50%)}
-.cross:before,.cross:after{content:'';position:absolute;background:#fff;opacity:.85}
-.cross:before{width:2px;height:12px;left:5px}
-.cross:after{height:2px;width:12px;top:5px}
-.controls{pointer-events:auto}
-.stick{position:absolute;left:22px;bottom:25px;width:122px;height:122px;border:2px solid #ffffff70;border-radius:50%;background:#10182066}
-.knob{position:absolute;width:52px;height:52px;left:33px;top:33px;border-radius:50%;background:#dce7ed99;border:2px solid #fff9}
-.buttons{position:absolute;right:16px;bottom:20px;display:grid;grid-template-columns:repeat(2,64px);gap:9px}
-.btn{width:64px;height:54px;border-radius:13px;border:1px solid #ffffff80;background:#14212ddd;color:#fff;font-size:11px;font-weight:bold}
-.btn.fire{background:#873d32e8}
-.btn.active{background:#477b56}
-.hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-size:10px;color:#ffffffa8;white-space:nowrap}
-.msg{position:absolute;top:62px;left:50%;transform:translateX(-50%);font-size:12px;background:#101820bb;padding:8px 12px;border-radius:8px;opacity:0;transition:opacity .2s}
-.msg.show{opacity:1}
+.panel{background:#111c23d9;border:1px solid #ffffff35;border-radius:9px;padding:9px 12px}
+.top{position:absolute;top:13px;left:13px;font-size:12px;letter-spacing:1px;line-height:1.6}
+.status{position:absolute;top:13px;right:13px;font-size:10px;text-align:right}
+.ammo{position:absolute;right:18px;bottom:145px;text-align:right;text-shadow:0 2px 5px black}
+.ammo strong{font-size:29px}
+.cross{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:14px;height:14px}
+.cross:before,.cross:after{content:"";position:absolute;background:#ffffffd9}
+.cross:before{width:2px;height:14px;left:6px}
+.cross:after{height:2px;width:14px;top:6px}
+#message{position:absolute;top:65px;left:50%;transform:translateX(-50%);font-size:12px;background:#111c23dd;padding:9px 14px;border-radius:8px;opacity:0;transition:.2s}
+#message.show{opacity:1}
+#loading{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);text-align:center;background:#101820e8;padding:18px;border-radius:12px;width:80%;max-width:320px;font-size:13px}
+#loading small{display:block;margin-top:8px;color:#b6c2c9}
+#stick{position:absolute;pointer-events:auto;left:22px;bottom:25px;width:125px;height:125px;border:2px solid #ffffff65;border-radius:50%;background:#111c2380}
+#knob{position:absolute;width:53px;height:53px;left:34px;top:34px;border-radius:50%;background:#d8e4eb9c;border:2px solid #fff9}
+#buttons{position:absolute;pointer-events:auto;right:14px;bottom:20px;display:grid;grid-template-columns:repeat(2,66px);gap:8px}
+button{height:53px;width:66px;border:1px solid #ffffff75;border-radius:11px;background:#172630e8;color:white;font-weight:bold;font-size:10px;touch-action:none}
+button.active{background:#426e55}
+button.fire{background:#813d34}
+.hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:9px;color:#ffffff9c;white-space:nowrap}
 </style>
-<script src="https://cdn.babylonjs.com/babylon.js"></script>
 </head>
 <body>
 <canvas id="game"></canvas>
 
 <div id="hud">
-  <div class="top">PROJECT CÁRTER <span style="color:#a8c8b2">| DAY 01</span><br><span style="opacity:.7">WASHINGTON, D.C. — HOSPITAL</span></div>
-  <div class="cross"></div>
-  <div class="ammo"><strong id="ammo">30</strong> / 90<br><small>HK416</small></div>
-  <div class="msg" id="msg">Ambiente silencioso...</div>
-  <div class="controls">
-    <div class="stick" id="stick"><div class="knob" id="knob"></div></div>
-    <div class="buttons">
-      <button class="btn" id="aim">MIRAR</button>
-      <button class="btn" id="light">LANTERNA</button>
-      <button class="btn" id="reload">RECARREGAR</button>
-      <button class="btn" id="action">AÇÃO</button>
-      <button class="btn fire" id="fire">ATIRAR</button>
-    </div>
-    <div class="hint">Arraste o lado direito para girar a câmera</div>
-  </div>
+ <div class="top panel">
+  <b>PROJECT CÁRTER</b> <span style="color:#9ebda9">| DAY 01</span><br>
+  WASHINGTON, D.C. — HOSPITAL
+ </div>
+ <div class="status panel">JAMES CARTER<br><span style="color:#a5c4ad">SOBREVIVENTE</span></div>
+ <div class="cross"></div>
+ <div class="ammo"><strong id="ammo">30</strong> / 90<br><small>HK416</small></div>
+ <div id="message">...</div>
+ <div id="loading">CARREGANDO PROJECT CÁRTER<small>Preparando hospital e personagem...</small></div>
+
+ <div id="stick"><div id="knob"></div></div>
+ <div id="buttons">
+  <button id="aim">MIRAR</button>
+  <button id="light">LANTERNA</button>
+  <button id="reload">RECARREGAR</button>
+  <button id="action">AÇÃO</button>
+  <button class="fire" id="fire">ATIRAR</button>
+ </div>
+ <div class="hint">Lado direito: câmera 360° · Analógico: movimento</div>
 </div>
 
 <script>
-const canvas=document.getElementById('game');
+const canvas=document.getElementById("game");
 const engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true});
+engine.setHardwareScalingLevel(1);
 
-let scene,camera,player,flash,ammo=30,aiming=false,lightOn=false;
-let move={x:0,y:0},yaw=0,pitch=.12,drag=null,lastX=0,lastY=0;
+let scene,camera,player,character,rifle,flashlight;
+let yaw=0,pitch=.13,aiming=false,lightOn=false;
+let ammo=30,reserve=90;
+let moveX=0,moveY=0,dragging=false,lastX=0,lastY=0;
+let audioCtx=null,ambientStarted=false,stepClock=0;
+let animGroups=[];
 
-function mat(name,color){
- let m=new BABYLON.StandardMaterial(name,scene);
- m.diffuseColor=BABYLON.Color3.FromHexString(color);
+function material(name,color,roughness=1){
+ const m=new BABYLON.PBRMaterial(name,scene);
+ m.albedoColor=BABYLON.Color3.FromHexString(color);
+ m.roughness=roughness;
  return m;
 }
-
-function box(name,pos,size,material){
- let b=BABYLON.MeshBuilder.CreateBox(name,{
-  width:size[0],height:size[1],depth:size[2]
- },scene);
- b.position.set(...pos);
- b.material=material;
- return b;
+function box(name,x,y,z,w,h,d,mat){
+ const b=BABYLON.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);
+ b.position.set(x,y,z);b.material=mat;return b;
+}
+function lamp(x,y,z,power=1,range=10){
+ const l=new BABYLON.PointLight("hospital light",new BABYLON.Vector3(x,y,z),scene);
+ l.intensity=power;l.range=range;return l;
+}
+function cylinder(name,x,y,z,diameter,height,mat){
+ const c=BABYLON.MeshBuilder.CreateCylinder(name,{diameter,height,tessellation:16},scene);
+ c.position.set(x,y,z);c.material=mat;return c;
 }
 
-function build(){
+function buildHospital(){
  scene=new BABYLON.Scene(engine);
- scene.clearColor=new BABYLON.Color4(.48,.52,.53,1);
+ scene.clearColor=new BABYLON.Color4(.39,.43,.44,1);
  scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;
- scene.fogDensity=.012;
- scene.fogColor=new BABYLON.Color3(.48,.52,.53);
+ scene.fogDensity=.009;
+ scene.fogColor=new BABYLON.Color3(.39,.43,.44);
 
- camera=new BABYLON.FreeCamera('camera',new BABYLON.Vector3(0,2,-5),scene);
- camera.fov=.9;
- camera.minZ=.1;
+ const floor=material("hospital floor","#777c79");
+ const wall=material("hospital walls","#b8b9b1");
+ const trim=material("wall trim","#777e7d");
+ const metal=material("metal","#30383b",.45);
+ const dark=material("dark equipment","#202a2d",.5);
+ const sheet=material("hospital sheet","#deded5");
+ const glass=material("glass","#54717b",.3);
+ const screen=material("screen","#152b35",.3);
+ const wood=material("desk","#665e52");
 
- new BABYLON.HemisphericLight('ambient',new BABYLON.Vector3(0,1,0),scene).intensity=1.05;
+ new BABYLON.HemisphericLight("ambient",new BABYLON.Vector3(0,1,0),scene).intensity=.85;
+ const sun=new BABYLON.DirectionalLight("window light",new BABYLON.Vector3(-.5,-1,.4),scene);
+ sun.intensity=1.0;
 
- let sun=new BABYLON.DirectionalLight('sun',new BABYLON.Vector3(-.4,-1,.5),scene);
- sun.position.set(3,8,-4);
- sun.intensity=1.25;
+ // PISO, TETO E CORREDOR
+ box("main floor",0,-.12,5,12,.24,24,floor);
+ box("ceiling",0,3.6,5,12,.2,24,wall);
+ box("left wall",-6,1.7,5,.2,3.6,24,wall);
+ box("right wall",6,1.7,5,.2,3.6,24,wall);
+ box("back wall",0,1.7,17,12,3.6,.2,wall);
+ box("front wall",0,1.7,-7,12,3.6,.2,wall);
 
- let floor=mat('floor','#777b78');
- let wall=mat('wall','#b8b9b2');
- let dark=mat('dark','#343b3c');
- let metal=mat('metal','#252b2d');
- let white=mat('sheet','#deded6');
- let blue=mat('blue','#536b76');
+ // RODAPÉS
+ box("left trim",-5.86,.14,5,.08,.22,23,trim);
+ box("right trim",5.86,.14,5,.08,.22,23,trim);
 
- // HOSPITAL
- box('floor',[0,-.12,5],[12,.2,22],floor);
- box('ceiling',[0,3.5,5],[12,.2,22],wall);
- box('left wall',[-6,1.65,5],[.2,3.5,22],wall);
- box('right wall',[6,1.65,5],[.2,3.5,22],wall);
- box('back wall',[0,1.65,16],[12,3.5,.2],wall);
- box('divider',[-1,1.5,7],[.18,3,5],wall);
- box('door',[2,1.1,15.86],[1.4,2.2,.12],dark);
- box('window',[-5.87,2.1,1],[.06,1.1,2.2],blue);
+ // DIVISÓRIAS E PORTAS
+ box("room partition",-2,1.5,3,.18,3,4,wall);
+ box("door frame left",1.1,1.2,8,.16,2.4,.2,trim);
+ box("door frame right",3.1,1.2,8,.16,2.4,.2,trim);
+ box("door header",2.1,2.4,8,2.1,.16,.2,trim);
+ box("hospital door",2.1,1.05,8,.95,2.05,.12,wood);
+ box("door handle",2.48,1.05,7.91,.07,.07,.07,metal);
+
+ // JANELAS
+ box("window glass",-5.87,2.05,1, .04,1.35,3,glass);
+ box("window divider",-5.82,2.05,1,.1,1.45,.1,trim);
+ box("window sill",-5.75,1.32,1,.3,.1,3.1,trim);
 
  // CAMA HOSPITALAR
- box('bed frame',[-3,.45,1],[2.1,.18,3.2],metal);
- box('mattress',[-3,.62,1],[2,.28,3.05],white);
- box('pillow',[-3,.83,2.15],[1.1,.16,.55],white);
-
- for(let x of [-3.8,-2.2]){
-  for(let z of [-.25,2.25]){
-   let leg=BABYLON.MeshBuilder.CreateCylinder('bed leg',{height:.55,diameter:.08},scene);
-   leg.position.set(x,.18,z);
-   leg.material=metal;
+ box("bed frame",-3,.43,1,2.15,.15,3.25,metal);
+ box("mattress",-3,.62,1,2.05,.27,3.12,sheet);
+ box("pillow",-3,.81,2.15,1.1,.16,.55,sheet);
+ for(const x of [-3.85,-2.15]){
+  for(const z of [-.35,2.35]){
+   cylinder("bed leg",x,.19,z,.09,.42,metal);
+   cylinder("bed wheel",x,.045,z,.15,.07,dark);
   }
  }
+ box("bed rail",-4,.92,1,.07,.48,2.7,metal);
+ box("bed rail",-2,.92,1,.07,.48,2.7,metal);
 
- // EQUIPAMENTOS
- box('monitor stand',[-4.5,.65,3.8],[.7,1.3,.65],metal);
- box('monitor screen',[-4.5,1.55,3.8],[.9,.65,.12],dark);
- box('nurse desk',[3,.55,5],[2.4,1.1,1],dark);
- box('desk top',[3,1.15,5],[2.6,.12,1.1],white);
- box('gurney',[3,.5,10],[1.4,.16,2.7],metal);
- box('gurney mattress',[3,.68,10],[1.35,.22,2.6],white);
+ // MONITOR MÉDICO
+ box("monitor stand",-4.5,.7,3.7,.55,1.3,.5,metal);
+ box("monitor body",-4.5,1.55,3.7,.95,.65,.2,dark);
+ box("monitor screen",-4.5,1.56,3.58,.77,.48,.025,screen);
+ box("monitor base",-4.5,.1,3.7,.8,.12,.6,metal);
 
- // ILUMINAÇÃO
- for(let z of [0,5,10]){
-  let l=new BABYLON.PointLight('ceiling light',new BABYLON.Vector3(0,3,z),scene);
-  l.intensity=.65;
-  l.range=9;
-  box('light panel',[0,3.36,z],[2.2,.04,.7],white);
+ // BALCÃO DE ENFERMAGEM
+ box("nurse desk",3,.55,4.8,2.5,1.1,1.05,wood);
+ box("desk surface",3,1.13,4.8,2.65,.12,1.12,sheet);
+ box("computer screen",3,1.65,4.55,.85,.62,.12,dark);
+ box("computer display",3,1.65,4.47,.7,.45,.02,screen);
+
+ // MACA DE TRANSPORTE
+ box("gurney frame",3,.48,11,1.35,.16,2.6,metal);
+ box("gurney mattress",3,.65,11,1.28,.2,2.5,sheet);
+ for(const x of [2.5,3.5]){
+  cylinder("gurney wheel",x,.17,10.1,.16,.12,dark);
+  cylinder("gurney wheel",x,.17,11.9,.16,.12,dark);
  }
 
- // JAMES CARTER — MODELO TEMPORÁRIO
- player=new BABYLON.TransformNode('James Carter',scene);
+ // SUPORTE DE SORO
+ cylinder("IV pole",4.5,1.25,2.6,.045,2.5,metal);
+ box("IV crossbar",4.5,2.45,2.6,.7,.04,.04,metal);
+ box("IV bag",4.5,2.05,2.6,.25,.4,.12,glass);
 
- let body=BABYLON.MeshBuilder.CreateCapsule('torso',{
-  height:1.25,radius:.28
- },scene);
- body.parent=player;
- body.position.y=1.05;
- body.material=mat('uniform','#343d3b');
+ // LUZES DO TETO
+ for(const z of [-4,1,6,11]){
+  box("ceiling panel",0,3.47,z,2.3,.035,.75,sheet);
+  lamp(0,3.05,z,.8,10);
+ }
 
- let head=BABYLON.MeshBuilder.CreateSphere('head',{diameter:.43},scene);
- head.parent=player;
- head.position.y=1.92;
- head.material=mat('skin','#a77d63');
+ // DETALHES DO HOSPITAL
+ box("wall sign",-5.84,2.8,6,.06,.38,1.3,screen);
+ box("storage cabinet",4.9,1.1,14,1.1,2.1,.7,trim);
+ box("cabinet door",4.32,1.1,13.62,.08,1.9,.08,metal);
+ box("medical cart",-4,.45,10,1.1,.8,.65,metal);
+ box("cart top",-4,.88,10,1.2,.08,.7,sheet);
 
- let hair=BABYLON.MeshBuilder.CreateSphere('hair',{diameter:.44},scene);
- hair.parent=player;
- hair.position.y=2.08;
- hair.scaling.y=.45;
- hair.material=mat('hair','#292827');
+ // LUZ DE EMERGÊNCIA
+ const red=material("emergency red","#8e2929");
+ box("emergency light",5.82,3.05,15,.06,.2,.7,red);
+ lamp(5.2,2.9,15,.2,4);
+}
 
- let pack=box('backpack',[0,0,0],[.58,.72,.28],dark);
- pack.parent=player;
- pack.position.set(0,1.18,.34);
-
- // HK416 EQUIPADA — MODELO TEMPORÁRIO
- let rifle=new BABYLON.TransformNode('HK416',scene);
+function createWeapon(){
+ rifle=new BABYLON.TransformNode("HK416",scene);
  rifle.parent=player;
- rifle.position.set(.38,1.28,-.42);
+ rifle.position.set(.38,1.25,.35);
 
- let rb=box('rifle body',[0,0,0],[.16,.16,1.05],metal);
- rb.parent=rifle;
+ const black=material("rifle black","#202426",.4);
+ const metal2=material("rifle metal","#343a3b",.35);
+ const optic=material("optic glass","#314f58",.2);
 
- let barrel=BABYLON.MeshBuilder.CreateCylinder('suppressor',{
-  height:.55,diameter:.09
- },scene);
+ let body=box("rifle receiver",0,0,0,.17,.17,.75,black);
+ body.parent=rifle;
+
+ let handguard=box("rifle handguard",0,0,.48,.14,.15,.42,metal2);
+ handguard.parent=rifle;
+
+ let barrel=cylinder("rifle barrel",0,0,.83,.065,.55,black);
  barrel.rotation.x=Math.PI/2;
- barrel.position.z=-.76;
  barrel.parent=rifle;
- barrel.material=metal;
 
- let mag=box('magazine',[0,-.19,.05],[.12,.35,.2],dark);
- mag.parent=rifle;
+ let suppressor=cylinder("suppressor",0,0,1.13,.105,.36,black);
+ suppressor.rotation.x=Math.PI/2;
+ suppressor.parent=rifle;
 
- let sight=box('holo sight',[0,.14,-.1],[.2,.12,.2],dark);
+ let mag=box("magazine",0,-.22,.05,.12,.36,.2,black);
+ mag.rotation.x=-.12;mag.parent=rifle;
+
+ let stock=box("adjustable stock",0,-.01,-.53,.14,.15,.43,black);
+ stock.parent=rifle;
+
+ let grip=box("front grip",0,-.19,.4,.1,.25,.12,black);
+ grip.parent=rifle;
+
+ let sight=box("holographic sight",0,.16,.05,.19,.13,.19,black);
  sight.parent=rifle;
 
- flash=new BABYLON.PointLight('muzzle flash',new BABYLON.Vector3(0,0,0),scene);
- flash.parent=rifle;
- flash.position.z=-1.05;
- flash.intensity=0;
- flash.range=5;
+ let lens=box("optic lens",0,.16,.15,.13,.075,.018,optic);
+ lens.parent=rifle;
 
- // LANTERNA
- let flashlight=new BABYLON.SpotLight(
-  'flashlight',
+ let laser=box("laser module",.12,.02,.43,.08,.08,.16,black);
+ laser.parent=rifle;
+
+ const muzzle=new BABYLON.PointLight("muzzle flash",BABYLON.Vector3.Zero(),scene);
+ muzzle.parent=rifle;
+ muzzle.position.z=1.3;
+ muzzle.intensity=0;
+ muzzle.range=5;
+ rifle.metadata={muzzle};
+}
+
+async function loadJames(){
+ const url="https://raw.githubusercontent.com/scaleto/Thalvorn-FPS-Shooter/main/models/soldier.glb";
+ try{
+  const result=await BABYLON.SceneLoader.ImportMeshAsync(
+   null,"https://raw.githubusercontent.com/scaleto/Thalvorn-FPS-Shooter/main/models/","soldier.glb",scene
+  );
+
+  character=new BABYLON.TransformNode("James Carter model",scene);
+  const meshes=result.meshes.filter(m=>m!==result.meshes[0]);
+
+  meshes.forEach(m=>{
+   m.parent=character;
+   m.isPickable=false;
+  });
+
+  character.parent=player;
+
+  let minY=Infinity,maxY=-Infinity;
+  meshes.forEach(m=>{
+   if(m.getTotalVertices && m.getTotalVertices()>0){
+    m.computeWorldMatrix(true);
+    const bounds=m.getBoundingInfo().boundingBox;
+    minY=Math.min(minY,bounds.minimumWorld.y);
+    maxY=Math.max(maxY,bounds.maximumWorld.y);
+   }
+  });
+
+  const height=maxY-minY;
+  if(height>0 && height<100){
+   const scale=1.8/height;
+   character.scaling.setAll(scale);
+   character.position.y=-minY*scale;
+  }else{
+   character.scaling.setAll(1);
+  }
+
+  animGroups=result.animationGroups||[];
+  if(animGroups.length)animGroups[0].start(true);
+
+  document.querySelector("#loading").innerHTML=
+   "PERSONAGEM CARREGADO<small>Preparando o ambiente...</small>";
+
+  return true;
+ }catch(err){
+  console.error("Erro ao carregar modelo do personagem:",err);
+  document.querySelector("#loading").innerHTML=
+   "NÃO FOI POSSÍVEL CARREGAR O MODELO<small>Verifique a conexão com a internet e tente atualizar a página. Não foi usado boneco substituto.</small>";
+  return false;
+ }
+}
+
+function createFlashlight(){
+ flashlight=new BABYLON.SpotLight(
+  "James flashlight",
   new BABYLON.Vector3(0,0,0),
   new BABYLON.Vector3(0,0,1),
-  .45,2,scene
+  .42,2,scene
  );
  flashlight.parent=camera;
  flashlight.intensity=0;
- flashlight.range=18;
-
- window.toggleFlash=()=>{
-  lightOn=!lightOn;
-  flashlight.intensity=lightOn?2.2:0;
-  document.getElementById('light').classList.toggle('active',lightOn);
- };
-
- // MOVIMENTAÇÃO E CÂMERA
- scene.onBeforeRenderObservable.add(()=>{
-  let dt=engine.getDeltaTime()/1000;
-
-  let forward=new BABYLON.Vector3(Math.sin(yaw),0,Math.cos(yaw));
-  let right=new BABYLON.Vector3(forward.z,0,-forward.x);
-
-  player.position.addInPlace(forward.scale(-move.y*2.2*dt));
-  player.position.addInPlace(right.scale(move.x*2.2*dt));
-  player.rotation.y=yaw;
-
-  let target=player.position.add(new BABYLON.Vector3(0,1.45,0));
-  let dist=aiming?2.8:5.2;
-
-  camera.position=target.add(new BABYLON.Vector3(
-   Math.sin(yaw)*dist,
-   1.0+pitch*3,
-   -Math.cos(yaw)*dist
-  ));
-
-  camera.setTarget(target.add(new BABYLON.Vector3(0,pitch*2,0)));
- });
-
- return scene;
+ flashlight.range=22;
 }
 
-scene=build();
-engine.runRenderLoop(()=>scene.render());
-window.addEventListener('resize',()=>engine.resize());
-
-// ANALÓGICO
-const stick=document.getElementById('stick');
-const knob=document.getElementById('knob');
-let stickId=null;
-
-stick.addEventListener('pointerdown',e=>{
- stickId=e.pointerId;
- stick.setPointerCapture(stickId);
- updateStick(e);
-});
-
-stick.addEventListener('pointermove',e=>{
- if(e.pointerId===stickId)updateStick(e);
-});
-
-function updateStick(e){
- let r=stick.getBoundingClientRect();
- let dx=e.clientX-(r.left+r.width/2);
- let dy=e.clientY-(r.top+r.height/2);
- let len=Math.hypot(dx,dy);
- let max=37;
-
- if(len>max){
-  dx=dx/len*max;
-  dy=dy/len*max;
- }
-
- knob.style.transform=`translate(${dx}px,${dy}px)`;
- move={x:dx/max,y:dy/max};
-}
-
-function stopStick(e){
- if(e.pointerId===stickId){
-  stickId=null;
-  move={x:0,y:0};
-  knob.style.transform='';
- }
-}
-
-stick.addEventListener('pointerup',stopStick);
-stick.addEventListener('pointercancel',stopStick);
-
-// CÂMERA 360°
-canvas.addEventListener('pointerdown',e=>{
- drag=e.pointerId;
- lastX=e.clientX;
- lastY=e.clientY;
- canvas.setPointerCapture(drag);
-});
-
-canvas.addEventListener('pointermove',e=>{
- if(drag!==e.pointerId)return;
-
- let dx=e.clientX-lastX;
- let dy=e.clientY-lastY;
-
- lastX=e.clientX;
- lastY=e.clientY;
-
- yaw+=dx*.006;
- pitch=Math.max(-.28,Math.min(.48,pitch-dy*.004));
-});
-
-canvas.addEventListener('pointerup',()=>drag=null);
-canvas.addEventListener('pointercancel',()=>drag=null);
-
-// INTERFACE E AÇÕES
-function message(t){
- let m=document.getElementById('msg');
- m.textContent=t;
- m.classList.add('show');
- setTimeout(()=>m.classList.remove('show'),1600);
-}
-
-document.getElementById('aim').onclick=()=>{
- aiming=!aiming;
- document.getElementById('aim').classList.toggle('active',aiming);
-};
-
-document.getElementById('light').onclick=()=>window.toggleFlash();
-
-document.getElementById('action').onclick=()=>{
- message('James observa o ambiente...');
-};
-
-document.getElementById('reload').onclick=()=>{
- ammo=30;
- document.getElementById('ammo').textContent=ammo;
- message('Carregador substituído');
-};
-
-document.getElementById('fire').onclick=()=>{
- if(ammo<=0){
-  message('Sem munição — recarregue');
+function startAudio(){
+ if(audioCtx){
+  if(audioCtx.state==="suspended")audioCtx.resume();
   return;
  }
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return;
+ audioCtx=new AC();
 
- ammo--;
- document.getElementById('ammo').textContent=ammo;
+ // SOM AMBIENTE: HUM DO HOSPITAL
+ const osc=audioCtx.createOscillator();
+ const gain=audioCtx.createGain();
+ const filter=audioCtx.createBiquadFilter();
+ osc.type="sawtooth";
+ osc.frequency.value=58;
+ filter.type="lowpass";
+ filter.frequency.value=105;
+ gain.gain.value=.025;
+ osc.connect(filter);
+ filter.connect(gain);
+ gain.connect(audioCtx.destination);
+ osc.start();
 
- scene.getLightByName('muzzle flash').intensity=3;
- setTimeout(()=>{
-  scene.getLightByName('muzzle flash').intensity=0;
- },65);
+ // VENTO / RUÍDO AMBIENTE
+ const buffer=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate);
+ const data=buffer.getChannelData(0);
+ for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.12;
+ const noise=audioCtx.createBufferSource();
+ noise.buffer=buffer;noise.loop=true;
+ const noiseGain=audioCtx.createGain();
+ noiseGain.gain.value=.035;
+ noise.connect(noiseGain);
+ noiseGain.connect(audioCtx.destination);
+ noise.start();
+ ambientStarted=true;
+}
 
- message('DISPARO');
-};
+function soundShot(){
+ if(!audioCtx)return;
+ const now=audioCtx.currentTime;
+ const length=.22;
+ const buffer=audioCtx.createBuffer(1,audioCtx.sampleRate*length,audioCtx.sampleRate);
+ const data=buffer.getChannelData(0);
+ for(let i=0;i<data.length;i++){
+  data[i]=(Math.random()*2-1)*(1-i/data.length);
+ }
+ const src=audioCtx.createBufferSource();
+ src.buffer=buffer;
+ const filter=audioCtx.createBiquadFilter();
+ filter.type="lowpass";filter.frequency.value=1800;
+ const gain=audioCtx.createGain();
+ gain.gain.setValueAtTime(.7,now);
+ gain.gain.exponentialRampToValueAtTime(.001,now+.2);
+ src.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);
+ src.start();
+}
+
+function soundStep(){
+ if(!audioCtx)return;
+ const now=audioCtx.currentTime;
+ const osc=audioCtx.createOscillator();
+ const gain=audioCtx.createGain();
+ osc.type="triangle";
+ osc.frequency.setValueAtTime(95,now);
+ osc.frequency.exponentialRampToValueAtTime(45,now+.09);
+ gain.gain.setValueAtTime(.07,now);
+ gain.gain.exponentialRampToValueAtTime(.001,now+.1);
+ osc.connect(gain);gain.connect(audioCtx.destination);
+ osc.start(now);osc.stop(now+.11);
+}
+
+function say(text){
+ const el=document.getElementById("message");
+ el.textContent=text;
+ el.classList.add("show");
+ clearTimeout(say.timer);
+ say.timer=setTimeout(()=>el.classList.remove("show"),1600);
+}
+
+function updateCamera(){
+ if(!player)return;
+ const target=player.position.add(new BABYLON.Vector3(0,1.45,0));
+ const distance=aiming?2.8:5.2;
+ const horizontal=Math.cos(pitch)*distance;
+ camera.position.set(
+  target.x+Math.sin(yaw)*horizontal,
+  target.y+Math.sin(pitch)*distance+0.35,
+  target.z-Math.cos(yaw)*horizontal
+ );
+ camera.setTarget(target.add(new BABYLON.Vector3(0,aiming?-.05:0,0)));
+}
+
+function setupMovement(){
+ const stick=document.getElementById("stick");
+ const knob=document.getElementById("knob");
+ let stickPointer=null;
+
+ stick.addEventListener("pointerdown",e=>{
+  startAudio();
+  stickPointer=e.pointerId;
+  stick.setPointerCapture(e.pointerId);
+  updateJoystick(e);
+ });
+
+ stick.addEventListener("pointermove",e=>{
+  if(e.pointerId===stickPointer)updateJoystick(e);
+ });
+
+ function updateJoystick(e){
+  const r=stick.getBoundingClientRect();
+  let dx=e.clientX-(r.left+r.width/2);
+  let dy=e.clientY-(r.top+r.height/2);
+  const max=37,len=Math.hypot(dx,dy);
+  if(len>max){dx=dx/len*max;dy=dy/len*max;}
+  knob.style.transform=`translate(${dx}px,${dy}px)`;
+  moveX=dx/max;
+  moveY=-dy/max;
+ }
+
+ function stopJoystick(e){
+  if(e.pointerId!==stickPointer)return;
+  stickPointer=null;moveX=0;moveY=0;
+  knob.style.transform="";
+ }
+ stick.addEventListener("pointerup",stopJoystick);
+ stick.addEventListener("pointercancel",stopJoystick);
+
+ // CÂMERA: arraste em qualquer área livre do cenário
+ canvas.addEventListener("pointerdown",e=>{
+  startAudio();
+  dragging=true;
+  lastX=e.clientX;lastY=e.clientY;
+  canvas.setPointerCapture(e.pointerId);
+ });
+ canvas.addEventListener("pointermove",e=>{
+  if(!dragging)return;
+  const dx=e.clientX-lastX;
+  const dy=e.clientY-lastY;
+  lastX=e.clientX;lastY=e.clientY;
+  yaw+=dx*.006;
+  pitch=Math.max(-.28,Math.min(.48,pitch-dy*.004));
+ });
+ canvas.addEventListener("pointerup",()=>dragging=false);
+ canvas.addEventListener("pointercancel",()=>dragging=false);
+}
+
+function setupButtons(){
+ document.getElementById("aim").onclick=()=>{
+  startAudio();aiming=!aiming;
+  document.getElementById("aim").classList.toggle("active",aiming);
+ };
+ document.getElementById("light").onclick=()=>{
+  startAudio();lightOn=!lightOn;
+  flashlight.intensity=lightOn?2.3:0;
+  document.getElementById("light").classList.toggle("active",lightOn);
+ };
+ document.getElementById("action").onclick=()=>{
+  startAudio();say("James observa o ambiente...");
+ };
+ document.getElementById("reload").onclick=()=>{
+  startAudio();
+  const needed=30-ammo;
+  if(needed<=0){say("Carregador cheio");return;}
+  if(reserve<=0){say("Sem munição reserva");return;}
+  const amount=Math.min(needed,reserve);
+  ammo+=amount;reserve-=amount;
+  document.getElementById("ammo").textContent=ammo;
+  say("Recarregando...");
+ };
+ document.getElementById("fire").onclick=()=>{
+  startAudio();
+  if(ammo<=0){say("Sem munição");return;}
+  ammo--;
+  document.getElementById("ammo").textContent=ammo;
+  soundShot();
+  const muzzle=rifle?.metadata?.muzzle;
+  if(muzzle){
+   muzzle.intensity=4;
+   setTimeout(()=>muzzle.intensity=0,65);
+  }
+  say("DISPARO");
+ };
+}
+
+async function start(){
+ buildHospital();
+
+ player=new BABYLON.TransformNode("James Carter",scene);
+ player.position.set(0,0,-2);
+
+ createWeapon();
+ createFlashlight();
+ setupMovement();
+ setupButtons();
+
+ camera=new BABYLON.FreeCamera("third person camera",new BABYLON.Vector3(0,3,-7),scene);
+ camera.fov=.85;
+ camera.minZ=.1;
+ camera.maxZ=100;
+
+ updateCamera();
+
+ const loaded=await loadJames();
+ document.getElementById("loading").style.display="none";
+
+ scene.onBeforeRenderObservable.add(()=>{
+  const dt=Math.min(engine.getDeltaTime()/1000,.05);
+
+  const forward=new BABYLON.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+  const right=new BABYLON.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+
+  const speed=2.2;
+  const direction=forward.scale(moveY).add(right.scale(moveX));
+
+  if(direction.lengthSquared()>.01){
+   direction.normalize();
+   player.position.addInPlace(direction.scale(speed*dt));
+   if(character){
+    // Orienta James na direção do deslocamento
+    const targetAngle=Math.atan2(direction.x,direction.z);
+    character.rotation.y=targetAngle-yaw;
+   }
+   stepClock+=dt;
+   if(stepClock>.48){soundStep();stepClock=0;}
+  }else{
+   stepClock=0;
+  }
+
+  // Limites temporários do hospital
+  player.position.x=Math.max(-5.1,Math.min(5.1,player.position.x));
+  player.position.z=Math.max(-5.8,Math.min(15.5,player.position.z));
+
+  updateCamera();
+ });
+
+ if(!loaded){
+  say("Modelo de James não carregou. Confira a conexão.");
+ }
+}
+
+start();
+engine.runRenderLoop(()=>{if(scene)scene.render();});
+window.addEventListener("resize",()=>engine.resize());
 </script>
 </body>
 </html>
