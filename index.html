@@ -3,282 +3,279 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PROJECT CARTER</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Project Cárter</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#101411;color:#e5e9df;
- font-family:Arial,sans-serif;
-}
-header{
- padding:22px 18px;background:#171e19;
- border-bottom:1px solid #354438;
-}
-h1{letter-spacing:4px;margin:0;font-size:25px}
-.subtitle{color:#9aaa9a;font-size:12px;letter-spacing:2px;margin-top:8px}
-main{max-width:850px;margin:auto;padding:16px}
-.panel{
- background:#19211c;border:1px solid #354438;
- border-radius:9px;padding:16px;margin-bottom:15px;
-}
-h2{font-size:15px;letter-spacing:2px;color:#b7c9b6}
-h3{font-size:14px;margin-bottom:8px}
-.small{font-size:12px;color:#9eaa9e}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.bar{height:8px;background:#303a32;border-radius:10px;overflow:hidden;margin-top:7px}
-.fill{height:100%;background:#8aab7c;transition:width .3s}
-button{
- background:#35483a;color:#f1f5ed;border:1px solid #627763;
- padding:13px 10px;border-radius:6px;
- font-size:13px;cursor:pointer;width:100%;
-}
-button:active{background:#536c56}
-.buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-button:disabled{opacity:.35}
-.log{
- font-size:13px;line-height:1.7;color:#c5cec3;
- border-bottom:1px solid #303a32;padding:9px 0;
-}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:15px}
-nav button{font-size:11px;padding:12px 4px}
-.active{background:#657e62}
-.item{padding:10px 0;border-bottom:1px solid #303a32;font-size:13px}
-footer{text-align:center;color:#69766b;font-size:10px;padding:20px}
-.hidden{display:none}
-@media(max-width:400px){h1{font-size:21px}}
+body{margin:0;overflow:hidden;background:#111;color:white;font-family:Arial}
+#hud{position:fixed;top:15px;left:15px;z-index:5;
+background:#101914dd;padding:13px;border:1px solid #566452;border-radius:7px}
+#hud b{letter-spacing:2px}
+#hud small{display:block;color:#aeb9a8;margin-top:6px}
+#help{position:fixed;top:15px;right:15px;background:#101914cc;
+padding:12px;border-radius:7px;font-size:11px;text-align:right}
+#controls{position:fixed;bottom:25px;left:0;right:0;
+display:flex;justify-content:space-between;padding:0 25px;z-index:10}
+.pad{display:grid;grid-template-columns:55px 55px 55px;gap:5px}
+.pad button{grid-column:2}
+.pad .left{grid-column:1;grid-row:2}
+.pad .down{grid-column:2;grid-row:2}
+.pad .right{grid-column:3;grid-row:2}
+button{background:#26372dcc;color:white;border:1px solid #82927b;
+border-radius:9px;font-size:23px;width:55px;height:55px;
+touch-action:none}
+#action{font-size:12px;width:75px;height:55px}
+#message{position:fixed;bottom:105px;left:50%;transform:translateX(-50%);
+background:#101914dd;padding:10px 15px;border-radius:6px;
+font-size:12px;white-space:nowrap}
 </style>
 </head>
 <body>
 
-<header>
-<h1>PROJECT CÁRTER</h1>
-<div class="subtitle">WASHINGTON D.C. • DAY 01</div>
-</header>
-
-<main>
-<section class="panel">
-<h2>ETHAN CARTER</h2>
-<div class="small">32 ANOS • SOBREVIVENTE</div>
-<div style="margin-top:15px" class="stats">
- <div>❤️ Vida <span id="healthN">100</span>
-  <div class="bar"><div class="fill" id="healthB"></div></div>
- </div>
- <div>🍖 Fome <span id="hungerN">85</span>
-  <div class="bar"><div class="fill" id="hungerB"></div></div>
- </div>
- <div>💧 Sede <span id="thirstN">80</span>
-  <div class="bar"><div class="fill" id="thirstB"></div></div>
- </div>
- <div>⚡ Energia <span id="energyN">90</span>
-  <div class="bar"><div class="fill" id="energyB"></div></div>
- </div>
+<div id="hud">
+<b>PROJECT CÁRTER</b>
+<small>WASHINGTON D.C. • DAY 01</small>
+<small>ETHAN CARTER • 32 ANOS</small>
+<small id="position">EXPLORANDO</small>
 </div>
-<div class="small" style="margin-top:15px">
-📍 <span id="location">Centro de Washington</span><br>
-🕒 <span id="clock">07:00</span> • <span id="weather">Nublado</span>
+
+<div id="help">
+TERCEIRA PESSOA<br>
+W A S D • MOVIMENTAR<br>
+CELULAR • CONTROLES NA TELA
 </div>
-</section>
 
-<nav>
-<button class="active" onclick="tab('explore',this)">EXPLORAR</button>
-<button onclick="tab('inventory',this)">INVENTÁRIO</button>
-<button onclick="tab('map',this)">MAPA</button>
-<button onclick="tab('status',this)">STATUS</button>
-</nav>
+<div id="message">Explore as ruas de Washington D.C.</div>
 
-<section id="explore" class="panel">
-<h2>AMBIENTE</h2>
-<p id="description" class="small">
-Washington D.C. está estranhamente silenciosa.
-As ruas parecem abandonadas. Você precisa encontrar suprimentos.
-</p>
-<div class="buttons">
-<button onclick="explore()">🔎 Explorar região</button>
-<button onclick="search()">📦 Procurar suprimentos</button>
-<button onclick="move()">🚶 Mudar de local</button>
-<button onclick="rest()">🌙 Descansar</button>
+<div id="controls">
+ <div class="pad">
+  <button id="up">▲</button>
+  <button class="left" id="left">◀</button>
+  <button class="down" id="down">▼</button>
+  <button class="right" id="right">▶</button>
+ </div>
+ <button id="action">AÇÃO</button>
 </div>
-</section>
 
-<section id="inventory" class="panel hidden">
-<h2>INVENTÁRIO</h2>
-<div id="items"></div>
-</section>
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-<section id="map" class="panel hidden">
-<h2>WASHINGTON D.C.</h2>
-<p class="small">Escolha para onde deseja ir.</p>
-<div class="buttons" id="places"></div>
-</section>
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87918d);
+scene.fog=new THREE.Fog(0x87918d,25,110);
 
-<section id="status" class="panel hidden">
-<h2>CONDIÇÃO DE ETHAN</h2>
-<div id="statusText" class="small"></div>
-</section>
+const camera=new THREE.PerspectiveCamera(
+65,innerWidth/innerHeight,0.1,200
+);
 
-<section class="panel">
-<h2>REGISTRO DE SOBREVIVÊNCIA</h2>
-<div id="log"></div>
-</section>
-</main>
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.shadowMap.enabled=true;
+document.body.appendChild(renderer.domElement);
 
-<footer>PROJECT CÁRTER • SURVIVAL EXPERIENCE</footer>
+scene.add(new THREE.HemisphereLight(0xdde5e4,0x343a32,2));
 
-<script>
-let game={
- health:100,hunger:85,thirst:80,energy:90,
- hour:7,minute:0,day:1,
- location:"Centro de Washington",
- inventory:{"Água":2,"Comida enlatada":2,"Bandagem":1},
+const sun=new THREE.DirectionalLight(0xffedcf,2);
+sun.position.set(-15,30,15);
+sun.castShadow=true;
+scene.add(sun);
+
+function cube(x,y,z,w,h,d,color){
+ const mesh=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),
+  new THREE.MeshStandardMaterial({color,roughness:.9})
+ );
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ scene.add(mesh);
+ return mesh;
+}
+
+// CHÃO
+cube(0,-.35,0,180,.5,180,0x777b75);
+
+// ASFALTO
+cube(0,-.06,0,12,.12,180,0x343936);
+
+// CALÇADAS
+cube(-8,-.01,0,4,.2,180,0x777c75);
+cube(8,-.01,0,4,.2,180,0x777c75);
+
+// PRÉDIOS
+for(let i=0;i<13;i++){
+ let z=-65+i*11;
+ for(let side of [-1,1]){
+  let h=9+Math.random()*12;
+  let w=8+Math.random()*4;
+  let building=cube(side*15,h/2-.05,z,w,h,9,
+    [0x77766c,0x686f70,0x777d78,0x625f5a][i%4]);
+
+  // Janelas
+  for(let floor=1;floor<h/2;floor++){
+   for(let j=0;j<3;j++){
+    cube(
+     side*15-2+j*2,
+     floor*2,
+     z-4.56,
+     .8,1,.08,
+     0x303e43
+    );
+   }
+  }
+ }
+}
+
+// CARROS ABANDONADOS
+function car(x,z,color){
+ cube(x,.65,z,2.1,1,4,color);
+ cube(x,1.35,z,1.7,.7,2,0x303b3d);
+ for(let side of [-1,1]){
+  for(let front of [-1,1]){
+   const wheel=new THREE.Mesh(
+    new THREE.CylinderGeometry(.35,.35,.2,12),
+    new THREE.MeshStandardMaterial({color:0x171717})
+   );
+   wheel.rotation.z=Math.PI/2;
+   wheel.position.set(x+side*1.1,.35,z+front*1.3);
+   scene.add(wheel);
+  }
+ }
+}
+car(-4,-9,0x525c56);
+car(4,15,0x55504b);
+car(-4,32,0x444e53);
+
+// ETHAN CARTER
+const ethan=new THREE.Group();
+scene.add(ethan);
+
+const skin=new THREE.MeshStandardMaterial({color:0xc49a78});
+const clothes=new THREE.MeshStandardMaterial({color:0x303c35});
+const pants=new THREE.MeshStandardMaterial({color:0x292f2d});
+const backpack=new THREE.MeshStandardMaterial({color:0x4c5141});
+
+function part(parent,geo,mat,x,y,z){
+ const m=new THREE.Mesh(geo,mat);
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ parent.add(m);
+ return m;
+}
+
+// Corpo
+part(ethan,new THREE.CylinderGeometry(.34,.43,.95,10),
+ clothes,0,1.25,0);
+
+// Cabeça
+part(ethan,new THREE.SphereGeometry(.25,12,12),
+ skin,0,1.93,0);
+
+// Cabelo
+part(ethan,new THREE.SphereGeometry(.255,12,8,0,Math.PI*2,0,.5),
+ new THREE.MeshStandardMaterial({color:0x302720}),0,2.03,0);
+
+// Mochila
+part(ethan,new THREE.BoxGeometry(.5,.65,.25),
+ backpack,0,1.3,.38);
+
+// Braços
+const arms=[];
+for(let side of [-1,1]){
+ const arm=part(ethan,new THREE.CylinderGeometry(.12,.13,.75,8),
+ clothes,side*.43,1.3,0);
+ arm.rotation.z=side*.12;
+ arms.push(arm);
+
+ part(ethan,new THREE.CylinderGeometry(.12,.13,.75,8),
+ pants,side*.17,.38,0);
+}
+
+// Posição inicial
+ethan.position.set(0,0,8);
+
+// CONTROLES
+const keys={};
+const buttons={up:false,down:false,left:false,right:false};
+
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+
+for(const id in buttons){
+ const b=document.getElementById(id);
+ b.addEventListener('pointerdown',e=>{
+  e.preventDefault();buttons[id]=true;
+  b.setPointerCapture(e.pointerId);
+ });
+ const release=()=>buttons[id]=false;
+ b.addEventListener('pointerup',release);
+ b.addEventListener('pointercancel',release);
+ b.addEventListener('lostpointercapture',release);
+}
+
+// CÂMERA
+camera.position.set(0,4,15);
+
+let speed=0;
+const clock=new THREE.Clock();
+let elapsed=0;
+
+document.getElementById('action').onclick=()=>{
+ document.getElementById('message').textContent=
+ 'Ethan observa os arredores. Ainda há muito para explorar.';
 };
 
-let places=[
-"Centro de Washington",
-"National Mall",
-"Georgetown",
-"Capitol Hill",
-"Estação de metrô",
-"Área residencial"
-];
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.05);
+ elapsed+=dt;
 
-function log(msg){
- let el=document.getElementById("log");
- let line=document.createElement("div");
- line.className="log";
- line.textContent="["+time()+"] "+msg;
- el.prepend(line);
-}
+ let forward=0,side=0;
+ if(keys['w']||keys['arrowup']||buttons.up)forward+=1;
+ if(keys['s']||keys['arrowdown']||buttons.down)forward-=1;
+ if(keys['a']||keys['arrowleft']||buttons.left)side-=1;
+ if(keys['d']||keys['arrowright']||buttons.right)side+=1;
 
-function time(){
- return String(game.hour).padStart(2,"0")+":"+
- String(game.minute).padStart(2,"0");
-}
+ const moving=forward!==0||side!==0;
+ const direction=new THREE.Vector3(side,0,-forward);
 
-function advance(minutes){
- game.minute+=minutes;
- game.hour+=Math.floor(game.minute/60);
- game.minute%=60;
- while(game.hour>=24){
-  game.hour-=24;
-  game.day++;
- }
- game.hunger=Math.max(0,game.hunger-minutes/60*2);
- game.thirst=Math.max(0,game.thirst-minutes/60*3);
- if(game.hunger===0||game.thirst===0)game.health-=5;
- game.health=Math.max(0,game.health);
- update();
-}
-
-function update(){
- ["health","hunger","thirst","energy"].forEach(key=>{
-  document.getElementById(key+"N").textContent=Math.round(game[key]);
-  document.getElementById(key+"B").style.width=game[key]+"%";
- });
- document.getElementById("clock").textContent=time();
- document.getElementById("location").textContent=game.location;
- document.querySelector(".subtitle").textContent=
- "WASHINGTON D.C. • DAY "+String(game.day).padStart(2,"0");
- renderItems();
- document.getElementById("statusText").innerHTML=
- "Vida: "+Math.round(game.health)+"%<br>"+
- "Fome: "+Math.round(game.hunger)+"%<br>"+
- "Sede: "+Math.round(game.thirst)+"%<br>"+
- "Energia: "+Math.round(game.energy)+"%<br>"+
- "Local: "+game.location;
-}
-
-function tab(id,btn){
- document.querySelectorAll("main>section").forEach(s=>{
-  if(["explore","inventory","map","status"].includes(s.id))
-   s.classList.add("hidden");
- });
- document.getElementById(id).classList.remove("hidden");
- document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
- btn.classList.add("active");
-}
-
-function explore(){
- if(game.energy<10){log("Você está cansado demais para continuar.");return;}
- advance(30);
- game.energy=Math.max(0,game.energy-10);
- let events=[
- "Você encontra uma rua completamente vazia.",
- "Um barulho distante chama sua atenção.",
- "Você encontra sinais de que alguém passou por aqui.",
- "Um carro abandonado bloqueia parte da rua.",
- "Você observa movimento ao longe e decide manter distância.",
- "O silêncio da cidade começa a incomodar."
- ];
- log(events[Math.floor(Math.random()*events.length)]);
- update();
-}
-
-function search(){
- if(game.energy<15){log("Você não tem energia suficiente.");return;}
- advance(40);
- game.energy=Math.max(0,game.energy-15);
- let finds=["Água","Comida enlatada","Bandagem","Nada"];
- let found=finds[Math.floor(Math.random()*finds.length)];
- if(found==="Nada"){
-  log("Você procura por bastante tempo, mas não encontra nada.");
+ if(moving){
+  direction.normalize();
+  ethan.position.addScaledVector(direction,4*dt);
+  ethan.rotation.y=Math.atan2(direction.x,direction.z);
+  arms[0].rotation.x=Math.sin(elapsed*9)*.35;
+  arms[1].rotation.x=-Math.sin(elapsed*9)*.35;
  }else{
-  game.inventory[found]=(game.inventory[found]||0)+1;
-  log("Você encontrou: "+found+".");
+  arms.forEach(a=>a.rotation.x=0);
  }
- update();
+
+ // Limites da área inicial
+ ethan.position.x=THREE.MathUtils.clamp(ethan.position.x,-5,5);
+ ethan.position.z=THREE.MathUtils.clamp(ethan.position.z,-75,75);
+
+ const target=new THREE.Vector3(
+  ethan.position.x,
+  ethan.position.y+3.5,
+  ethan.position.z+7
+ );
+ camera.position.lerp(target,.09);
+ camera.lookAt(ethan.position.x,1.2,ethan.position.z-1);
+
+ document.getElementById('position').textContent=
+ moving?'MOVIMENTANDO':'EXPLORANDO';
+
+ renderer.render(scene,camera);
 }
 
-function move(){
- if(game.energy<15){log("Você está cansado demais para viajar.");return;}
- let index=places.indexOf(game.location);
- game.location=places[(index+1)%places.length];
- advance(60);
- game.energy=Math.max(0,game.energy-15);
- log("Você chegou a "+game.location+".");
- document.getElementById("description").textContent=
- "Você está em "+game.location+". Observe os arredores antes de continuar.";
- update();
-}
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
 
-function rest(){
- advance(60);
- game.energy=Math.min(100,game.energy+30);
- log("Você descansou por uma hora. Ainda precisa ficar atento.");
- update();
-}
-
-function renderItems(){
- let el=document.getElementById("items");
- el.innerHTML="";
- Object.entries(game.inventory).forEach(([name,qty])=>{
-  let div=document.createElement("div");
-  div.className="item";
-  div.textContent=name+" × "+qty;
-  el.appendChild(div);
- });
- if(Object.keys(game.inventory).length===0)el.textContent="Inventário vazio.";
-}
-
-log("Ethan chegou a Washington D.C.");
-log("Dia 01. Começa a jornada.");
-update();
-
-document.getElementById("places").innerHTML=places.map(p=>
- '<button onclick="travelTo('+JSON.stringify(p)+')">'+p+'</button>'
-).join("");
-
-function travelTo(place){
- if(place===game.location){log("Você já está neste local.");return;}
- if(game.energy<15){log("Você precisa descansar antes de viajar.");return;}
- game.location=place;
- advance(60);
- game.energy=Math.max(0,game.energy-15);
- document.getElementById("description").textContent=
- "Você está em "+place+". Explore os arredores.";
- log("Você chegou a "+place+".");
- update();
-}
+animate();
 </script>
 </body>
 </html>
