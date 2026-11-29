@@ -1,281 +1,348 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Project Cárter</title>
+<title>PROJECT CÁRTER — Hospital</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#111;color:white;font-family:Arial}
-#hud{position:fixed;top:15px;left:15px;z-index:5;
-background:#101914dd;padding:13px;border:1px solid #566452;border-radius:7px}
-#hud b{letter-spacing:2px}
-#hud small{display:block;color:#aeb9a8;margin-top:6px}
-#help{position:fixed;top:15px;right:15px;background:#101914cc;
-padding:12px;border-radius:7px;font-size:11px;text-align:right}
-#controls{position:fixed;bottom:25px;left:0;right:0;
-display:flex;justify-content:space-between;padding:0 25px;z-index:10}
-.pad{display:grid;grid-template-columns:55px 55px 55px;gap:5px}
-.pad button{grid-column:2}
-.pad .left{grid-column:1;grid-row:2}
-.pad .down{grid-column:2;grid-row:2}
-.pad .right{grid-column:3;grid-row:2}
-button{background:#26372dcc;color:white;border:1px solid #82927b;
-border-radius:9px;font-size:23px;width:55px;height:55px;
-touch-action:none}
-#action{font-size:12px;width:75px;height:55px}
-#message{position:fixed;bottom:105px;left:50%;transform:translateX(-50%);
-background:#101914dd;padding:10px 15px;border-radius:6px;
-font-size:12px;white-space:nowrap}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;color:#fff;font-family:Arial,sans-serif;touch-action:none}
+#game{width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+.top{position:absolute;top:14px;left:14px;background:#101820bb;border:1px solid #ffffff35;border-radius:10px;padding:9px 12px;font-size:12px;letter-spacing:1px}
+.ammo{position:absolute;right:16px;bottom:130px;text-align:right;text-shadow:0 2px 5px #000;font-weight:bold}
+.ammo strong{font-size:27px}
+.cross{position:absolute;left:50%;top:50%;width:12px;height:12px;transform:translate(-50%,-50%)}
+.cross:before,.cross:after{content:'';position:absolute;background:#fff;opacity:.85}
+.cross:before{width:2px;height:12px;left:5px}
+.cross:after{height:2px;width:12px;top:5px}
+.controls{pointer-events:auto}
+.stick{position:absolute;left:22px;bottom:25px;width:122px;height:122px;border:2px solid #ffffff70;border-radius:50%;background:#10182066}
+.knob{position:absolute;width:52px;height:52px;left:33px;top:33px;border-radius:50%;background:#dce7ed99;border:2px solid #fff9}
+.buttons{position:absolute;right:16px;bottom:20px;display:grid;grid-template-columns:repeat(2,64px);gap:9px}
+.btn{width:64px;height:54px;border-radius:13px;border:1px solid #ffffff80;background:#14212ddd;color:#fff;font-size:11px;font-weight:bold}
+.btn.fire{background:#873d32e8}
+.btn.active{background:#477b56}
+.hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-size:10px;color:#ffffffa8;white-space:nowrap}
+.msg{position:absolute;top:62px;left:50%;transform:translateX(-50%);font-size:12px;background:#101820bb;padding:8px 12px;border-radius:8px;opacity:0;transition:opacity .2s}
+.msg.show{opacity:1}
 </style>
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
 </head>
 <body>
+<canvas id="game"></canvas>
 
 <div id="hud">
-<b>PROJECT CÁRTER</b>
-<small>WASHINGTON D.C. • DAY 01</small>
-<small>ETHAN CARTER • 32 ANOS</small>
-<small id="position">EXPLORANDO</small>
+  <div class="top">PROJECT CÁRTER <span style="color:#a8c8b2">| DAY 01</span><br><span style="opacity:.7">WASHINGTON, D.C. — HOSPITAL</span></div>
+  <div class="cross"></div>
+  <div class="ammo"><strong id="ammo">30</strong> / 90<br><small>HK416</small></div>
+  <div class="msg" id="msg">Ambiente silencioso...</div>
+  <div class="controls">
+    <div class="stick" id="stick"><div class="knob" id="knob"></div></div>
+    <div class="buttons">
+      <button class="btn" id="aim">MIRAR</button>
+      <button class="btn" id="light">LANTERNA</button>
+      <button class="btn" id="reload">RECARREGAR</button>
+      <button class="btn" id="action">AÇÃO</button>
+      <button class="btn fire" id="fire">ATIRAR</button>
+    </div>
+    <div class="hint">Arraste o lado direito para girar a câmera</div>
+  </div>
 </div>
 
-<div id="help">
-TERCEIRA PESSOA<br>
-W A S D • MOVIMENTAR<br>
-CELULAR • CONTROLES NA TELA
-</div>
+<script>
+const canvas=document.getElementById('game');
+const engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true});
 
-<div id="message">Explore as ruas de Washington D.C.</div>
+let scene,camera,player,flash,ammo=30,aiming=false,lightOn=false;
+let move={x:0,y:0},yaw=0,pitch=.12,drag=null,lastX=0,lastY=0;
 
-<div id="controls">
- <div class="pad">
-  <button id="up">▲</button>
-  <button class="left" id="left">◀</button>
-  <button class="down" id="down">▼</button>
-  <button class="right" id="right">▶</button>
- </div>
- <button id="action">AÇÃO</button>
-</div>
-
-<script type="module">
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87918d);
-scene.fog=new THREE.Fog(0x87918d,25,110);
-
-const camera=new THREE.PerspectiveCamera(
-65,innerWidth/innerHeight,0.1,200
-);
-
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-renderer.shadowMap.enabled=true;
-document.body.appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xdde5e4,0x343a32,2));
-
-const sun=new THREE.DirectionalLight(0xffedcf,2);
-sun.position.set(-15,30,15);
-sun.castShadow=true;
-scene.add(sun);
-
-function cube(x,y,z,w,h,d,color){
- const mesh=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),
-  new THREE.MeshStandardMaterial({color,roughness:.9})
- );
- mesh.position.set(x,y,z);
- mesh.castShadow=true;
- mesh.receiveShadow=true;
- scene.add(mesh);
- return mesh;
-}
-
-// CHÃO
-cube(0,-.35,0,180,.5,180,0x777b75);
-
-// ASFALTO
-cube(0,-.06,0,12,.12,180,0x343936);
-
-// CALÇADAS
-cube(-8,-.01,0,4,.2,180,0x777c75);
-cube(8,-.01,0,4,.2,180,0x777c75);
-
-// PRÉDIOS
-for(let i=0;i<13;i++){
- let z=-65+i*11;
- for(let side of [-1,1]){
-  let h=9+Math.random()*12;
-  let w=8+Math.random()*4;
-  let building=cube(side*15,h/2-.05,z,w,h,9,
-    [0x77766c,0x686f70,0x777d78,0x625f5a][i%4]);
-
-  // Janelas
-  for(let floor=1;floor<h/2;floor++){
-   for(let j=0;j<3;j++){
-    cube(
-     side*15-2+j*2,
-     floor*2,
-     z-4.56,
-     .8,1,.08,
-     0x303e43
-    );
-   }
-  }
- }
-}
-
-// CARROS ABANDONADOS
-function car(x,z,color){
- cube(x,.65,z,2.1,1,4,color);
- cube(x,1.35,z,1.7,.7,2,0x303b3d);
- for(let side of [-1,1]){
-  for(let front of [-1,1]){
-   const wheel=new THREE.Mesh(
-    new THREE.CylinderGeometry(.35,.35,.2,12),
-    new THREE.MeshStandardMaterial({color:0x171717})
-   );
-   wheel.rotation.z=Math.PI/2;
-   wheel.position.set(x+side*1.1,.35,z+front*1.3);
-   scene.add(wheel);
-  }
- }
-}
-car(-4,-9,0x525c56);
-car(4,15,0x55504b);
-car(-4,32,0x444e53);
-
-// ETHAN CARTER
-const ethan=new THREE.Group();
-scene.add(ethan);
-
-const skin=new THREE.MeshStandardMaterial({color:0xc49a78});
-const clothes=new THREE.MeshStandardMaterial({color:0x303c35});
-const pants=new THREE.MeshStandardMaterial({color:0x292f2d});
-const backpack=new THREE.MeshStandardMaterial({color:0x4c5141});
-
-function part(parent,geo,mat,x,y,z){
- const m=new THREE.Mesh(geo,mat);
- m.position.set(x,y,z);
- m.castShadow=true;
- parent.add(m);
+function mat(name,color){
+ let m=new BABYLON.StandardMaterial(name,scene);
+ m.diffuseColor=BABYLON.Color3.FromHexString(color);
  return m;
 }
 
-// Corpo
-part(ethan,new THREE.CylinderGeometry(.34,.43,.95,10),
- clothes,0,1.25,0);
-
-// Cabeça
-part(ethan,new THREE.SphereGeometry(.25,12,12),
- skin,0,1.93,0);
-
-// Cabelo
-part(ethan,new THREE.SphereGeometry(.255,12,8,0,Math.PI*2,0,.5),
- new THREE.MeshStandardMaterial({color:0x302720}),0,2.03,0);
-
-// Mochila
-part(ethan,new THREE.BoxGeometry(.5,.65,.25),
- backpack,0,1.3,.38);
-
-// Braços
-const arms=[];
-for(let side of [-1,1]){
- const arm=part(ethan,new THREE.CylinderGeometry(.12,.13,.75,8),
- clothes,side*.43,1.3,0);
- arm.rotation.z=side*.12;
- arms.push(arm);
-
- part(ethan,new THREE.CylinderGeometry(.12,.13,.75,8),
- pants,side*.17,.38,0);
+function box(name,pos,size,material){
+ let b=BABYLON.MeshBuilder.CreateBox(name,{
+  width:size[0],height:size[1],depth:size[2]
+ },scene);
+ b.position.set(...pos);
+ b.material=material;
+ return b;
 }
 
-// Posição inicial
-ethan.position.set(0,0,8);
+function build(){
+ scene=new BABYLON.Scene(engine);
+ scene.clearColor=new BABYLON.Color4(.48,.52,.53,1);
+ scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;
+ scene.fogDensity=.012;
+ scene.fogColor=new BABYLON.Color3(.48,.52,.53);
 
-// CONTROLES
-const keys={};
-const buttons={up:false,down:false,left:false,right:false};
+ camera=new BABYLON.FreeCamera('camera',new BABYLON.Vector3(0,2,-5),scene);
+ camera.fov=.9;
+ camera.minZ=.1;
 
-addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+ new BABYLON.HemisphericLight('ambient',new BABYLON.Vector3(0,1,0),scene).intensity=1.05;
 
-for(const id in buttons){
- const b=document.getElementById(id);
- b.addEventListener('pointerdown',e=>{
-  e.preventDefault();buttons[id]=true;
-  b.setPointerCapture(e.pointerId);
- });
- const release=()=>buttons[id]=false;
- b.addEventListener('pointerup',release);
- b.addEventListener('pointercancel',release);
- b.addEventListener('lostpointercapture',release);
-}
+ let sun=new BABYLON.DirectionalLight('sun',new BABYLON.Vector3(-.4,-1,.5),scene);
+ sun.position.set(3,8,-4);
+ sun.intensity=1.25;
 
-// CÂMERA
-camera.position.set(0,4,15);
+ let floor=mat('floor','#777b78');
+ let wall=mat('wall','#b8b9b2');
+ let dark=mat('dark','#343b3c');
+ let metal=mat('metal','#252b2d');
+ let white=mat('sheet','#deded6');
+ let blue=mat('blue','#536b76');
 
-let speed=0;
-const clock=new THREE.Clock();
-let elapsed=0;
+ // HOSPITAL
+ box('floor',[0,-.12,5],[12,.2,22],floor);
+ box('ceiling',[0,3.5,5],[12,.2,22],wall);
+ box('left wall',[-6,1.65,5],[.2,3.5,22],wall);
+ box('right wall',[6,1.65,5],[.2,3.5,22],wall);
+ box('back wall',[0,1.65,16],[12,3.5,.2],wall);
+ box('divider',[-1,1.5,7],[.18,3,5],wall);
+ box('door',[2,1.1,15.86],[1.4,2.2,.12],dark);
+ box('window',[-5.87,2.1,1],[.06,1.1,2.2],blue);
 
-document.getElementById('action').onclick=()=>{
- document.getElementById('message').textContent=
- 'Ethan observa os arredores. Ainda há muito para explorar.';
-};
+ // CAMA HOSPITALAR
+ box('bed frame',[-3,.45,1],[2.1,.18,3.2],metal);
+ box('mattress',[-3,.62,1],[2,.28,3.05],white);
+ box('pillow',[-3,.83,2.15],[1.1,.16,.55],white);
 
-function animate(){
- requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.05);
- elapsed+=dt;
-
- let forward=0,side=0;
- if(keys['w']||keys['arrowup']||buttons.up)forward+=1;
- if(keys['s']||keys['arrowdown']||buttons.down)forward-=1;
- if(keys['a']||keys['arrowleft']||buttons.left)side-=1;
- if(keys['d']||keys['arrowright']||buttons.right)side+=1;
-
- const moving=forward!==0||side!==0;
- const direction=new THREE.Vector3(side,0,-forward);
-
- if(moving){
-  direction.normalize();
-  ethan.position.addScaledVector(direction,4*dt);
-  ethan.rotation.y=Math.atan2(direction.x,direction.z);
-  arms[0].rotation.x=Math.sin(elapsed*9)*.35;
-  arms[1].rotation.x=-Math.sin(elapsed*9)*.35;
- }else{
-  arms.forEach(a=>a.rotation.x=0);
+ for(let x of [-3.8,-2.2]){
+  for(let z of [-.25,2.25]){
+   let leg=BABYLON.MeshBuilder.CreateCylinder('bed leg',{height:.55,diameter:.08},scene);
+   leg.position.set(x,.18,z);
+   leg.material=metal;
+  }
  }
 
- // Limites da área inicial
- ethan.position.x=THREE.MathUtils.clamp(ethan.position.x,-5,5);
- ethan.position.z=THREE.MathUtils.clamp(ethan.position.z,-75,75);
+ // EQUIPAMENTOS
+ box('monitor stand',[-4.5,.65,3.8],[.7,1.3,.65],metal);
+ box('monitor screen',[-4.5,1.55,3.8],[.9,.65,.12],dark);
+ box('nurse desk',[3,.55,5],[2.4,1.1,1],dark);
+ box('desk top',[3,1.15,5],[2.6,.12,1.1],white);
+ box('gurney',[3,.5,10],[1.4,.16,2.7],metal);
+ box('gurney mattress',[3,.68,10],[1.35,.22,2.6],white);
 
- const target=new THREE.Vector3(
-  ethan.position.x,
-  ethan.position.y+3.5,
-  ethan.position.z+7
+ // ILUMINAÇÃO
+ for(let z of [0,5,10]){
+  let l=new BABYLON.PointLight('ceiling light',new BABYLON.Vector3(0,3,z),scene);
+  l.intensity=.65;
+  l.range=9;
+  box('light panel',[0,3.36,z],[2.2,.04,.7],white);
+ }
+
+ // JAMES CARTER — MODELO TEMPORÁRIO
+ player=new BABYLON.TransformNode('James Carter',scene);
+
+ let body=BABYLON.MeshBuilder.CreateCapsule('torso',{
+  height:1.25,radius:.28
+ },scene);
+ body.parent=player;
+ body.position.y=1.05;
+ body.material=mat('uniform','#343d3b');
+
+ let head=BABYLON.MeshBuilder.CreateSphere('head',{diameter:.43},scene);
+ head.parent=player;
+ head.position.y=1.92;
+ head.material=mat('skin','#a77d63');
+
+ let hair=BABYLON.MeshBuilder.CreateSphere('hair',{diameter:.44},scene);
+ hair.parent=player;
+ hair.position.y=2.08;
+ hair.scaling.y=.45;
+ hair.material=mat('hair','#292827');
+
+ let pack=box('backpack',[0,0,0],[.58,.72,.28],dark);
+ pack.parent=player;
+ pack.position.set(0,1.18,.34);
+
+ // HK416 EQUIPADA — MODELO TEMPORÁRIO
+ let rifle=new BABYLON.TransformNode('HK416',scene);
+ rifle.parent=player;
+ rifle.position.set(.38,1.28,-.42);
+
+ let rb=box('rifle body',[0,0,0],[.16,.16,1.05],metal);
+ rb.parent=rifle;
+
+ let barrel=BABYLON.MeshBuilder.CreateCylinder('suppressor',{
+  height:.55,diameter:.09
+ },scene);
+ barrel.rotation.x=Math.PI/2;
+ barrel.position.z=-.76;
+ barrel.parent=rifle;
+ barrel.material=metal;
+
+ let mag=box('magazine',[0,-.19,.05],[.12,.35,.2],dark);
+ mag.parent=rifle;
+
+ let sight=box('holo sight',[0,.14,-.1],[.2,.12,.2],dark);
+ sight.parent=rifle;
+
+ flash=new BABYLON.PointLight('muzzle flash',new BABYLON.Vector3(0,0,0),scene);
+ flash.parent=rifle;
+ flash.position.z=-1.05;
+ flash.intensity=0;
+ flash.range=5;
+
+ // LANTERNA
+ let flashlight=new BABYLON.SpotLight(
+  'flashlight',
+  new BABYLON.Vector3(0,0,0),
+  new BABYLON.Vector3(0,0,1),
+  .45,2,scene
  );
- camera.position.lerp(target,.09);
- camera.lookAt(ethan.position.x,1.2,ethan.position.z-1);
+ flashlight.parent=camera;
+ flashlight.intensity=0;
+ flashlight.range=18;
 
- document.getElementById('position').textContent=
- moving?'MOVIMENTANDO':'EXPLORANDO';
+ window.toggleFlash=()=>{
+  lightOn=!lightOn;
+  flashlight.intensity=lightOn?2.2:0;
+  document.getElementById('light').classList.toggle('active',lightOn);
+ };
 
- renderer.render(scene,camera);
+ // MOVIMENTAÇÃO E CÂMERA
+ scene.onBeforeRenderObservable.add(()=>{
+  let dt=engine.getDeltaTime()/1000;
+
+  let forward=new BABYLON.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+  let right=new BABYLON.Vector3(forward.z,0,-forward.x);
+
+  player.position.addInPlace(forward.scale(-move.y*2.2*dt));
+  player.position.addInPlace(right.scale(move.x*2.2*dt));
+  player.rotation.y=yaw;
+
+  let target=player.position.add(new BABYLON.Vector3(0,1.45,0));
+  let dist=aiming?2.8:5.2;
+
+  camera.position=target.add(new BABYLON.Vector3(
+   Math.sin(yaw)*dist,
+   1.0+pitch*3,
+   -Math.cos(yaw)*dist
+  ));
+
+  camera.setTarget(target.add(new BABYLON.Vector3(0,pitch*2,0)));
+ });
+
+ return scene;
 }
 
-addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
+scene=build();
+engine.runRenderLoop(()=>scene.render());
+window.addEventListener('resize',()=>engine.resize());
+
+// ANALÓGICO
+const stick=document.getElementById('stick');
+const knob=document.getElementById('knob');
+let stickId=null;
+
+stick.addEventListener('pointerdown',e=>{
+ stickId=e.pointerId;
+ stick.setPointerCapture(stickId);
+ updateStick(e);
 });
 
-animate();
+stick.addEventListener('pointermove',e=>{
+ if(e.pointerId===stickId)updateStick(e);
+});
+
+function updateStick(e){
+ let r=stick.getBoundingClientRect();
+ let dx=e.clientX-(r.left+r.width/2);
+ let dy=e.clientY-(r.top+r.height/2);
+ let len=Math.hypot(dx,dy);
+ let max=37;
+
+ if(len>max){
+  dx=dx/len*max;
+  dy=dy/len*max;
+ }
+
+ knob.style.transform=`translate(${dx}px,${dy}px)`;
+ move={x:dx/max,y:dy/max};
+}
+
+function stopStick(e){
+ if(e.pointerId===stickId){
+  stickId=null;
+  move={x:0,y:0};
+  knob.style.transform='';
+ }
+}
+
+stick.addEventListener('pointerup',stopStick);
+stick.addEventListener('pointercancel',stopStick);
+
+// CÂMERA 360°
+canvas.addEventListener('pointerdown',e=>{
+ drag=e.pointerId;
+ lastX=e.clientX;
+ lastY=e.clientY;
+ canvas.setPointerCapture(drag);
+});
+
+canvas.addEventListener('pointermove',e=>{
+ if(drag!==e.pointerId)return;
+
+ let dx=e.clientX-lastX;
+ let dy=e.clientY-lastY;
+
+ lastX=e.clientX;
+ lastY=e.clientY;
+
+ yaw+=dx*.006;
+ pitch=Math.max(-.28,Math.min(.48,pitch-dy*.004));
+});
+
+canvas.addEventListener('pointerup',()=>drag=null);
+canvas.addEventListener('pointercancel',()=>drag=null);
+
+// INTERFACE E AÇÕES
+function message(t){
+ let m=document.getElementById('msg');
+ m.textContent=t;
+ m.classList.add('show');
+ setTimeout(()=>m.classList.remove('show'),1600);
+}
+
+document.getElementById('aim').onclick=()=>{
+ aiming=!aiming;
+ document.getElementById('aim').classList.toggle('active',aiming);
+};
+
+document.getElementById('light').onclick=()=>window.toggleFlash();
+
+document.getElementById('action').onclick=()=>{
+ message('James observa o ambiente...');
+};
+
+document.getElementById('reload').onclick=()=>{
+ ammo=30;
+ document.getElementById('ammo').textContent=ammo;
+ message('Carregador substituído');
+};
+
+document.getElementById('fire').onclick=()=>{
+ if(ammo<=0){
+  message('Sem munição — recarregue');
+  return;
+ }
+
+ ammo--;
+ document.getElementById('ammo').textContent=ammo;
+
+ scene.getLightByName('muzzle flash').intensity=3;
+ setTimeout(()=>{
+  scene.getLightByName('muzzle flash').intensity=0;
+ },65);
+
+ message('DISPARO');
+};
 </script>
 </body>
 </html>
